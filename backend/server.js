@@ -12,8 +12,8 @@ const PORT = process.env.PORT || 3000;
 
 // Middleware
 app.use(cors());
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
 // Routes
 app.use('/api/games', gamesRoutes);
@@ -42,6 +42,16 @@ app.use((req, res) => {
 // Gestion des erreurs globales
 app.use((err, req, res, next) => {
   console.error('Erreur:', err);
+  
+  // Gestion spécifique pour les fichiers trop volumineux
+  if (err.type === 'entity.too.large') {
+    return res.status(413).json({ 
+      success: false, 
+      message: 'Fichier trop volumineux. La taille maximale est de 10MB.',
+      error: 'PayloadTooLargeError'
+    });
+  }
+  
   res.status(500).json({ 
     success: false, 
     message: 'Erreur serveur interne',
